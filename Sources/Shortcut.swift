@@ -32,17 +32,19 @@ struct Shortcut: Codable, Equatable, Hashable {
     }
 
     var spokenName: String {
-        (modifierNames.filter { flags.contains($0.0) }.map(\.2) + [Self.spokenKeys[keyCode] ?? keyName])
-            .joined(separator: " plus ")
+        let modifiers = modifierNames.filter { flags.contains($0.0) }.map { L10n.text($0.2) }
+        let key = Self.spokenKeys[keyCode].map(L10n.text) ?? keyName
+        return (modifiers + [key]).joined(separator: " plus ")
     }
 
     private var modifierNames: [(NSEvent.ModifierFlags, String, String)] {
-        [(.control, "⌃", "Control"), (.option, "⌥", "Wahltaste"),
-         (.shift, "⇧", "Umschalttaste"), (.command, "⌘", "Befehlstaste")]
+        [(.control, "⌃", "Control"), (.option, "⌥", "Option"),
+         (.shift, "⇧", "Shift"), (.command, "⌘", "Command")]
     }
 
     private var keyName: String {
-        if let name = Self.specialKeys[keyCode] ?? Self.functionKeys[keyCode] { return name }
+        if let name = Self.specialKeys[keyCode] { return L10n.text(name) }
+        if let name = Self.functionKeys[keyCode] { return name }
         if let input = TISCopyCurrentKeyboardLayoutInputSource()?.takeRetainedValue(),
            let rawLayout = TISGetInputSourceProperty(input, kTISPropertyUnicodeKeyLayoutData) {
             let data = Unmanaged<CFData>.fromOpaque(rawLayout).takeUnretainedValue()
@@ -59,22 +61,22 @@ struct Shortcut: Codable, Equatable, Hashable {
                 }
             }
         }
-        return "Taste \(keyCode)"
+        return L10n.format("Key %lld", Int(keyCode))
     }
 
     private static let specialKeys: [UInt16: String] = [
-        36: "↩", 48: "⇥", 49: "Leertaste", 51: "⌫", 53: "Esc", 71: "Clear",
+        36: "↩", 48: "⇥", 49: "Space", 51: "⌫", 53: "Esc", 71: "Clear",
         76: "Enter", 114: "Help", 115: "↖", 116: "⇞", 117: "⌦", 119: "↘",
         121: "⇟", 123: "←", 124: "→", 125: "↓", 126: "↑",
-        65: "Num ,", 67: "Num *", 69: "Num +", 75: "Num /", 78: "Num −", 81: "Num =",
+        65: "Num .", 67: "Num *", 69: "Num +", 75: "Num /", 78: "Num −", 81: "Num =",
         82: "Num 0", 83: "Num 1", 84: "Num 2", 85: "Num 3", 86: "Num 4", 87: "Num 5",
         88: "Num 6", 89: "Num 7", 91: "Num 8", 92: "Num 9"
     ]
 
     private static let spokenKeys: [UInt16: String] = [
-        36: "Zeilenschaltung", 48: "Tabulator", 51: "Rücktaste", 53: "Escape", 115: "Pos1",
-        116: "Bild auf", 117: "Entfernen", 119: "Ende", 121: "Bild ab",
-        123: "Pfeil links", 124: "Pfeil rechts", 125: "Pfeil runter", 126: "Pfeil hoch"
+        36: "Return", 48: "Tab", 51: "Backspace", 53: "Escape", 115: "Home",
+        116: "Page Up", 117: "Forward Delete", 119: "End", 121: "Page Down",
+        123: "Left Arrow", 124: "Right Arrow", 125: "Down Arrow", 126: "Up Arrow"
     ]
 
     private static let functionKeys: [UInt16: String] = [
@@ -91,9 +93,9 @@ enum ActionKind: String, Codable, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .spotifyUp: "Spotify lauter"
-        case .spotifyDown: "Spotify leiser"
-        case .sendShortcut: "Tastenkürzel senden"
+        case .spotifyUp: L10n.text("Increase Spotify volume")
+        case .spotifyDown: L10n.text("Decrease Spotify volume")
+        case .sendShortcut: L10n.text("Send keyboard shortcut")
         }
     }
 

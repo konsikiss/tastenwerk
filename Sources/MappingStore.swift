@@ -32,17 +32,17 @@ final class MappingStore: ObservableObject {
 
     func save(_ mapping: Mapping) -> String? {
         guard mapping.trigger.isGlobalTrigger else {
-            return "Wähle eine Funktionstaste oder ergänze ⌃, ⌥ oder ⌘."
+            return L10n.text("Use a function key or include ⌃, ⌥ or ⌘.")
         }
         guard !mappings.contains(where: { $0.id != mapping.id && $0.trigger == mapping.trigger }) else {
-            return "Dieses Kürzel ist in Tastenwerk bereits belegt."
+            return L10n.text("This shortcut already has an assignment in Tastenwerk.")
         }
         guard mapping.action.isSpotify || mapping.destination != nil else {
-            return "Nimm das Tastenkürzel auf, das gesendet werden soll."
+            return L10n.text("Record the shortcut to send.")
         }
         if mapping.enabled {
             guard hotKeys.register(mapping.trigger, for: mapping.id) else {
-                return "macOS konnte dieses Kürzel nicht registrieren. Wähle ein anderes Kürzel."
+                return L10n.text("macOS could not register this shortcut. Choose a different shortcut.")
             }
         } else {
             hotKeys.unregister(mapping.id)

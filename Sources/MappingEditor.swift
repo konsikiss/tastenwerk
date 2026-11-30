@@ -26,16 +26,16 @@ struct MappingEditor: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
-            Text(existing == nil ? "Neue Belegung" : "Belegung bearbeiten")
+            Text(existing == nil ? L10n.text("New Shortcut") : L10n.text("Edit Shortcut"))
                 .font(.title2.weight(.semibold))
                 .accessibilityAddTraits(.isHeader)
 
             VStack(alignment: .leading, spacing: 14) {
-                recorder("Auslöser", shortcut: trigger, field: .trigger)
+                recorder(L10n.text("Trigger"), shortcut: trigger, field: .trigger)
 
                 HStack(spacing: 12) {
-                    fieldLabel("Aktion")
-                    Picker("Aktion", selection: $action) {
+                    fieldLabel(L10n.text("Action"))
+                    Picker("Action", selection: $action) {
                         ForEach(ActionKind.allCases) { kind in
                             Label(kind.title, systemImage: kind.icon).tag(kind)
                         }
@@ -49,17 +49,17 @@ struct MappingEditor: View {
 
                 if action.isSpotify {
                     HStack(spacing: 12) {
-                        fieldLabel("Schrittweite")
-                        Text("\(step) Prozentpunkte")
+                        fieldLabel(L10n.text("Volume Step"))
+                        Text(L10n.volumeStep(step))
                             .monospacedDigit()
-                            .frame(width: 108, alignment: .leading)
-                        Stepper("Schrittweite", value: $step, in: 1...100)
-                            .accessibilityValue("\(step) Prozentpunkte")
+                            .frame(minWidth: 134, alignment: .leading)
+                        Stepper("Volume Step", value: $step, in: 1...100)
+                            .accessibilityValue(L10n.volumeStep(step))
                             .labelsHidden()
                         Spacer()
                     }
                 } else {
-                    recorder("Zu sendendes Kürzel", shortcut: destination, field: .destination)
+                    recorder(L10n.text("Shortcut to Send"), shortcut: destination, field: .destination)
                 }
             }
 
@@ -70,8 +70,8 @@ struct MappingEditor: View {
                     .fixedSize(horizontal: false, vertical: true)
             } else if let field {
                 Text(field == .trigger
-                    ? "Drücke ein Kürzel mit ⌃, ⌥ oder ⌘ oder eine Funktionstaste. Esc bricht ab."
-                    : "Drücke die Taste oder Kombination, die an die aktive App gesendet wird.")
+                    ? L10n.text("Press a function key or a shortcut with ⌃, ⌥ or ⌘. Press Esc to cancel.")
+                    : L10n.text("Press the key or shortcut to send to the active app."))
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -81,12 +81,12 @@ struct MappingEditor: View {
 
             HStack(spacing: 10) {
                 Spacer()
-                Button("Abbrechen") {
+                Button("Cancel") {
                     stopRecording()
                     dismiss()
                 }
                 .keyboardShortcut(.cancelAction)
-                Button("Speichern", action: save)
+                Button("Save", action: save)
                     .keyboardShortcut(.defaultAction)
                     .disabled(trigger == nil || (!action.isSpotify && destination == nil) || field != nil)
             }
@@ -115,12 +115,12 @@ struct MappingEditor: View {
                 HStack(spacing: 9) {
                     if field == mode {
                         Image(systemName: "record.circle").foregroundStyle(.red)
-                        Text("Tasten drücken …")
+                        Text("Press keys…")
                     } else if let shortcut {
                         KeyCaps(shortcut: shortcut)
                     } else {
                         Image(systemName: "record.circle")
-                        Text("Aufnehmen")
+                        Text("Record")
                     }
                     Spacer(minLength: 0)
                 }
@@ -129,9 +129,9 @@ struct MappingEditor: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.bordered)
-            .accessibilityLabel("\(title) aufnehmen")
-            .accessibilityValue(field == mode ? "Aufnahme läuft" : shortcut?.spokenName ?? "Kein Kürzel aufgenommen")
-            .help(field == mode ? "Aufnahme abbrechen" : "Tasten direkt aufnehmen")
+            .accessibilityLabel(L10n.format("Record %@", title))
+            .accessibilityValue(field == mode ? L10n.text("Recording") : shortcut?.spokenName ?? L10n.text("No shortcut recorded"))
+            .help(field == mode ? L10n.text("Cancel recording") : L10n.text("Record keys directly"))
         }
     }
 
@@ -145,7 +145,7 @@ struct MappingEditor: View {
         }
         if eventMonitor == nil {
             stopRecording()
-            error = "Die Tastenaufnahme konnte nicht gestartet werden."
+            error = L10n.text("Shortcut recording could not start.")
         }
     }
 
@@ -158,7 +158,7 @@ struct MappingEditor: View {
             return nil
         }
         if mode == .trigger && !shortcut.isGlobalTrigger {
-            error = "Wähle eine Funktionstaste oder ergänze ⌃, ⌥ oder ⌘."
+            error = L10n.text("Use a function key or include ⌃, ⌥ or ⌘.")
             return nil
         }
         if mode == .trigger { trigger = shortcut } else { destination = shortcut }

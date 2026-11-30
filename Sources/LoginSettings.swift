@@ -9,22 +9,22 @@ struct LoginSettings: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 9) {
-            Toggle("Beim Anmelden starten", isOn: Binding(
+            Toggle("Launch at Login", isOn: Binding(
                 get: { status == .enabled || status == .requiresApproval },
                 set: changeLoginSetting
             ))
             .toggleStyle(.switch)
             .fontWeight(.medium)
-            Text("Tastenwerk öffnet sich nach der Anmeldung in der Menüleiste.")
+            Text("Open Tastenwerk in the menu bar when you log in.")
                 .font(.callout)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
 
             if status == .requiresApproval {
-                Text("Erlaube Tastenwerk in den macOS-Anmeldeobjekten.")
+                Text("Allow Tastenwerk in macOS Login Items settings.")
                     .font(.callout)
                     .fixedSize(horizontal: false, vertical: true)
-                Button("Anmeldeobjekte öffnen") { SMAppService.openSystemSettingsLoginItems() }
+                Button("Open Login Items") { SMAppService.openSystemSettingsLoginItems() }
             }
             if let error {
                 Label(error, systemImage: "exclamationmark.circle")
@@ -54,9 +54,9 @@ struct LoginSettings: View {
         } catch {
             let current = service.status
             if enabled && current != .requiresApproval && current != .enabled {
-                self.error = "macOS konnte Tastenwerk nicht zu den Anmeldeobjekten hinzufügen."
+                self.error = L10n.text("macOS could not add Tastenwerk to Login Items.")
             } else if !enabled && current != .notRegistered && current != .notFound {
-                self.error = "macOS konnte Tastenwerk nicht aus den Anmeldeobjekten entfernen."
+                self.error = L10n.text("macOS could not remove Tastenwerk from Login Items.")
             }
         }
         status = service.status

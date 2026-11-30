@@ -1,10 +1,30 @@
 # Tastenwerk
 
-Tastenwerk ist eine macOS-Menüleisten-App für globale Tastenkürzel. Damit kannst du die Lautstärke der Spotify-Desktop-App verändern oder ein anderes Kürzel an die aktive App senden.
+English · [Deutsch](README.de.md)
 
-## Lokal bauen
+Tastenwerk is a macOS menu bar app for global keyboard shortcuts. Use it to adjust the Spotify desktop app’s volume or send another shortcut to the active app.
 
-Du brauchst macOS 13 oder neuer und die Xcode Command Line Tools. Falls die Werkzeuge fehlen, installiere sie mit `xcode-select --install`.
+## Download
+
+Get the app ZIP from [GitHub Releases](https://github.com/konsikiss/tastenwerk/releases/latest). Unzip it, move `Tastenwerk.app` to **Applications**, and open it. If you are updating, quit the previous version before replacing it.
+
+The universal download includes Apple Silicon and Intel builds and requires macOS 13 or later.
+
+The ZIP contains an ad-hoc signed app without Apple notarization. If macOS blocks the first launch, Apple’s guide explains how to approve the app individually in **Privacy & Security**. [Apple Support](https://support.apple.com/en-us/102445)
+
+Tastenwerk supports English and German. To select a language for Tastenwerk, go to **System Settings → General → Language & Region → Applications**.
+
+## Set up shortcuts
+
+1. Click the keyboard icon in the menu bar and select **Open Shortcuts**.
+2. Click **New Shortcut**, record a trigger, and choose an action. Use a function key or a combination that includes Control, Option, or Command.
+3. For Spotify actions, choose the volume step and keep the Spotify desktop app running while using the shortcuts.
+
+When the list is empty, **Add Spotify Examples** creates two editable shortcuts. To start Tastenwerk automatically, turn on **Settings… → Launch at Login** from the menu bar.
+
+## Build from source
+
+You need macOS 13 or later and the Xcode Command Line Tools. Install the tools with `xcode-select --install` if needed.
 
 ```sh
 git clone https://github.com/konsikiss/tastenwerk.git
@@ -14,20 +34,12 @@ bash build.sh "$build_dir"
 open "$build_dir"
 ```
 
-Verschiebe `Tastenwerk.app` aus dem geöffneten Ordner in **Programme** und starte sie dort. Der Build verwendet eine lokale Ad-hoc-Signatur und funktioniert ohne Apple Developer-Konto. Der lokale Build wurde auf Apple Silicon geprüft.
+Move `Tastenwerk.app` from the opened folder into **Applications**. The script builds for your Mac’s architecture by default and signs the bundle locally. An Apple Developer account is not required.
 
-## Tastenkürzel einrichten
+## Permissions and data
 
-1. Klicke auf das Tastatur-Symbol in der Menüleiste und wähle **Belegungen öffnen**.
-2. Klicke auf **Neue Belegung**, nimm ein Kürzel auf und wähle die Aktion. Als Auslöser eignen sich Funktionstasten oder Kombinationen mit Control, Option oder Command.
-3. Wähle bei Spotify-Aktionen die gewünschte Schrittweite. Öffne die Spotify-Desktop-App, bevor du das Kürzel verwendest.
+macOS asks for **Automation** permission the first time Tastenwerk controls Spotify. **Send keyboard shortcut** uses **Accessibility** permission. Tastenwerk stores shortcuts locally and uses no account or telemetry.
 
-Bei einer leeren Liste legt **Spotify-Beispiel hinzufügen** zwei bearbeitbare Belegungen an. Unter **Einstellungen … → Beim Anmelden starten** kannst du den Start nach der macOS-Anmeldung einschalten.
+## License
 
-## Berechtigungen und Daten
-
-Für Spotify-Aktionen fragt macOS beim ersten Einsatz nach der Freigabe unter **Automation**. Die Aktion **Tastenkürzel senden** benötigt Zugriff unter **Bedienungshilfen**. Deine Belegungen werden lokal gespeichert. Die App verwendet kein Konto und sendet keine Telemetrie.
-
-## Lizenz
-
-Tastenwerk ist ein unabhängiges Projekt und steht unter der [MIT-Lizenz](LICENSE). Die Software wird ohne Gewährleistung bereitgestellt, soweit das anwendbare Recht dies zulässt. Zwingende gesetzliche Haftungsregeln gelten.
+Tastenwerk is an independent project distributed under the [MIT License](LICENSE). The software is provided without warranty to the extent permitted by applicable law. Mandatory statutory liability rules apply.

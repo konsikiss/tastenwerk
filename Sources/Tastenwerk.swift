@@ -33,12 +33,12 @@ final class TastenwerkDelegate: NSObject, NSApplicationDelegate {
             button.setAccessibilityLabel("Tastenwerk")
         }
         let menu = NSMenu()
-        let edit = menu.addItem(withTitle: "Belegungen öffnen", action: #selector(openEditor), keyEquivalent: "")
+        let edit = menu.addItem(withTitle: L10n.text("Open Shortcuts"), action: #selector(openEditor), keyEquivalent: "")
         edit.target = self
-        let settings = menu.addItem(withTitle: "Einstellungen …", action: #selector(openSettings), keyEquivalent: "")
+        let settings = menu.addItem(withTitle: L10n.text("Settings…"), action: #selector(openSettings), keyEquivalent: "")
         settings.target = self
         menu.addItem(.separator())
-        let quit = menu.addItem(withTitle: "Tastenwerk beenden", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "")
+        let quit = menu.addItem(withTitle: L10n.text("Quit Tastenwerk"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "")
         quit.target = NSApp
         item.menu = menu
         statusItem = item
@@ -67,7 +67,7 @@ final class TastenwerkDelegate: NSObject, NSApplicationDelegate {
     @objc private func openSettings() {
         if settingsWindow == nil {
             let window = NSWindow(contentViewController: NSHostingController(rootView: LoginSettings()))
-            window.title = "Tastenwerk-Einstellungen"
+            window.title = L10n.text("Tastenwerk Settings")
             window.styleMask = [.titled, .closable]
             window.isReleasedWhenClosed = false
             window.center()
@@ -120,17 +120,17 @@ struct MainWindow: View {
                 .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 4) {
-                Text("Tastenkürzel").font(.system(size: 30, weight: .semibold, design: .default))
+                Text("Keyboard Shortcuts").font(.system(size: 30, weight: .semibold, design: .default))
                     .tracking(-0.7)
                     .accessibilityAddTraits(.isHeader)
-                Text("Deine Belegungen für Spotify und andere Mac-Apps.")
+                Text("Your shortcuts for Spotify and other Mac apps.")
                     .foregroundStyle(.secondary)
             }
             Spacer(minLength: 14)
             Button {
                 editor = .init(mapping: nil)
             } label: {
-                Label("Neue Belegung", systemImage: "plus")
+                Label("New Shortcut", systemImage: "plus")
             }
             .buttonStyle(.borderedProminent)
             .controlSize(.large)
@@ -148,13 +148,13 @@ struct MainWindow: View {
                 .foregroundStyle(accent)
                 .accessibilityHidden(true)
                 .padding(.bottom, 4)
-            Text("Noch keine Belegungen")
+            Text("No Shortcuts Yet")
                 .font(.title3.weight(.semibold))
                 .accessibilityAddTraits(.isHeader)
-            Text("Nimm ein eigenes Kürzel auf oder übernimm\nzwei Vorschläge für die Spotify-Lautstärke.")
+            Text("Record a shortcut or add two suggested shortcuts\nfor Spotify volume control.")
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.secondary)
-            Button("Spotify-Beispiel hinzufügen") { store.addSpotifyExample() }
+            Button("Add Spotify Examples") { store.addSpotifyExample() }
                 .controlSize(.large)
                 .padding(.top, 5)
         }
@@ -165,10 +165,10 @@ struct MainWindow: View {
     private var mappingList: some View {
         VStack(spacing: 0) {
             HStack {
-                Text("Tastenkürzel").frame(width: 200, alignment: .leading)
-                Text("Aktion")
+                Text("Keyboard Shortcuts").frame(width: 200, alignment: .leading)
+                Text("Action")
                 Spacer()
-                Text("Aktiv").frame(width: 42)
+                Text("Active").frame(width: 42)
                 Color.clear.frame(width: 35, height: 1).accessibilityHidden(true)
             }
             .font(.caption.weight(.semibold))
@@ -203,11 +203,11 @@ struct MainWindow: View {
                         Text(mapping.action.title)
                             .fontWeight(.medium)
                         if unavailable {
-                            Text("Kürzel momentan nicht verfügbar")
+                            Text("Shortcut currently unavailable")
                                 .font(.caption)
                                 .foregroundStyle(.red)
                         } else if mapping.action.isSpotify {
-                            Text("\(mapping.step) Prozentpunkte")
+                            Text(L10n.volumeStep(mapping.step))
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         } else if let destination = mapping.destination {
@@ -223,10 +223,10 @@ struct MainWindow: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityHint("Belegung bearbeiten")
-            .help("Belegung bearbeiten")
+            .accessibilityHint(Text("Edit Shortcut"))
+            .help("Edit Shortcut")
 
-            Toggle("\(mapping.action.title) aktiv", isOn: Binding(
+            Toggle(L10n.format("%@ enabled", mapping.action.title), isOn: Binding(
                 get: { mapping.enabled && !unavailable },
                 set: { store.setEnabled($0, for: mapping) }
             ))
@@ -236,22 +236,22 @@ struct MainWindow: View {
             .frame(width: 42)
 
             Menu {
-                Button("Bearbeiten") { editor = .init(mapping: mapping) }
+                Button("Edit") { editor = .init(mapping: mapping) }
                 if mapping.action.isSpotify {
-                    Button("Aktion testen") { store.perform(mapping) }
+                    Button("Test Action") { store.perform(mapping) }
                 }
                 if unavailable {
-                    Button("Deaktivieren") { store.setEnabled(false, for: mapping) }
+                    Button("Disable") { store.setEnabled(false, for: mapping) }
                 }
                 Divider()
-                Button("Löschen", role: .destructive) { store.remove(mapping.id) }
+                Button("Delete", role: .destructive) { store.remove(mapping.id) }
             } label: {
                 Image(systemName: "ellipsis.circle").font(.system(size: 16))
             }
             .menuStyle(.borderlessButton)
             .menuIndicator(.hidden)
             .frame(width: 35)
-            .accessibilityLabel("Optionen für \(mapping.action.title)")
+            .accessibilityLabel(L10n.format("Options for %@", mapping.action.title))
         }
         .padding(.horizontal, 25)
         .accessibilityElement(children: .contain)
@@ -263,7 +263,7 @@ struct MainWindow: View {
                 .font(.system(size: 7))
                 .foregroundStyle(store.activeCount > 0 ? Color.green : Color.secondary)
                 .accessibilityHidden(true)
-            Text(store.activeCount == 1 ? "1 aktives Kürzel" : "\(store.activeCount) aktive Kürzel")
+            Text(store.activeCount == 1 ? L10n.text("1 active shortcut") : L10n.format("%lld active shortcuts", store.activeCount))
                 .fixedSize()
             Spacer(minLength: 10)
             if let feedback = store.feedback {
@@ -275,11 +275,11 @@ struct MainWindow: View {
                     .multilineTextAlignment(.trailing)
                     .textSelection(.enabled)
                 if let settings = feedback.settings {
-                    Button("Einstellungen öffnen") { settings.open() }
+                    Button("Open Settings") { settings.open() }
                         .controlSize(.small)
                 }
             } else if store.activeCount > 0 {
-                Text("Die Kürzel funktionieren auch bei geschlossenem Fenster.")
+                Text("Shortcuts work even when this window is closed.")
                     .multilineTextAlignment(.trailing)
             }
         }
